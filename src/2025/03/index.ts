@@ -30,55 +30,49 @@ export function part2(input: string): unknown {
   console.time("2025 Day 3 Part 2");
   let answer = 0;
   const lines = input.trim().split("\n");
-  const banks = lines.map((line) => line.split("").map(Number));
-  const width = banks[0].length;
-  const bankTotals: number[] = [];
+  const banks = lines.map((line) =>
+    line.split("").map((digit, index) => [Number(digit), index])
+  );
 
-  for (let i = 0; i < width; i++) {
-    for (let j = i + 1; j < width; j++) {
-      for (let k = j + 1; k < width; k++) {
-        for (let l = k + 1; l < width; l++) {
-          for (let m = l + 1; m < width; m++) {
-            for (let n = m + 1; n < width; n++) {
-              for (let o = n + 1; o < width; o++) {
-                for (let p = o + 1; p < width; p++) {
-                  for (let q = p + 1; q < width; q++) {
-                    for (let r = q + 1; r < width; r++) {
-                      for (let s = r + 1; s < width; s++) {
-                        for (let t = s + 1; t < width; t++) {
-                          for (const [index, bank] of banks.entries()) {
-                            const total =
-                              bank[i] * 100_000_000_000 +
-                              bank[j] * 10_000_000_000 +
-                              bank[k] * 1_000_000_000 +
-                              bank[l] * 100_000_000 +
-                              bank[m] * 10_000_000 +
-                              bank[n] * 1_000_000 +
-                              bank[o] * 100_000 +
-                              bank[p] * 10_000 +
-                              bank[q] * 1_000 +
-                              bank[r] * 100 +
-                              bank[s] * 10 +
-                              bank[t];
-                            if (!bankTotals[index]) bankTotals[index] = 0;
-                            if (bankTotals[index] < total) {
-                              bankTotals[index] = total;
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
+  for (const bank of banks) {
+    let maxBank: number[][] = [];
+    // console.log(bank);
+    for (let i = bank.length - 1; i >= 0; i--) {
+      const battery = bank[i]
+      if (maxBank.length < 12) {
+        maxBank.unshift(battery);
+      } else {
+        // don't need to start from left of string, can start from right most index in maxBank
+        let maxBankPossibilities: number[][][] = [];
+
+        for (let j = 0; j < maxBank.length; j++) {
+          const possibleMaxBank = [...maxBank.slice(0, j), ...maxBank.slice(j + 1)]
+          maxBankPossibilities.push(possibleMaxBank)
         }
-      }
-    }
-  }
 
-  answer = bankTotals.reduce((acc, val) => acc + val);
+        const maxBankPossibilitiesStrings = maxBankPossibilities.map(bank => bank.map(battery => battery[0])).map(value => value.toString())
+        const maxBankPossibilitiesValues = maxBankPossibilitiesStrings.map(arr => Number(arr.split(",").join(""))).sort((a, b) => b - a)
+        const maxBankPossible = maxBankPossibilitiesValues[0].toString().split("").map(val => [Number(val), 0])
+        console.log(maxBankPossible);
+        
+          
+          if (battery[0] >= maxBank[0][0]) {
+            
+            maxBank = [battery, ...maxBankPossible]
+            maxBank.unshift(battery)
+          }
+      }
+      
+      // build from left to right
+      // if length is 12
+      // going from left to right find the first occurence of number that is less than the candidate number, replace that number
+      // number must be greater than or equal to the left most number
+    }
+      const value = Number(maxBank.map(pair => pair[0].toString()).join(""))
+      console.log("Max bank value is: ", value);
+      
+      answer += value
+  }
   console.timeEnd("2025 Day 3 Part 2");
   return answer;
 }
