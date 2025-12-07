@@ -1,42 +1,44 @@
 export class GridHelper {
-  public cells: { value: string; neighbors: string[] }[] = [];
+  public cells: { value: string; neighbors: string[], x: number, y: number}[][] = [];
   private width;
 
   constructor(input: string, neighborRange: number) {
     this.width = input.split("\n")[0].length;
     const lines = input.trim().split("\n");
-    const cells = lines.map((line) => line.split(""));
+    const cells: string[][] = lines.map((line) => line.split(""));
     const leftBound = neighborRange * -1;
 
     let neighborOffsets: [number, number][] = [];
-    for (let i = leftBound; i <= neighborRange; i++) {
-      for (let j = leftBound; j <= neighborRange; j++) {
-        if (i != 0 || j != 0) {
-          const neighborOffset: [number, number] = [i, j];
+    for (let x = leftBound; x <= neighborRange; x++) {
+      for (let y = leftBound; y <= neighborRange; y++) {
+        if (x != 0 || y != 0) {
+          const neighborOffset: [number, number] = [x, y];
           neighborOffsets.push(neighborOffset);
         }
       }
     }
 
-    for (let i = 0; i < cells.length; i++) {
-      for (let j = 0; j < cells[i].length; j++) {
-        const value = cells[i][j];
+    for (let y = 0; y < cells.length; y++) {
+      this.cells.push([])
+      for (let x = 0; x < cells[y].length; x++) {
+        const value = cells[y][x];
 
         let neighbors: string[] = [];
         for (const offset of neighborOffsets) {
-          const neighborX = i + offset[0];
-          const neighborY = j + offset[1];
+          const neighborX = x + offset[0];
+          const neighborY = y + offset[1];
+
           if (
             neighborX >= 0 &&
-            neighborX < cells.length &&
+            neighborX < cells[neighborY]?.length &&
             neighborY >= 0 &&
-            neighborY < cells[neighborX].length
+            neighborY < cells.length
           ) {
-            const neighboringCell = cells[neighborX][neighborY];
+            const neighboringCell = cells[neighborY][neighborX];
             neighbors.push(neighboringCell);
           }
         }
-        this.cells.push({ value, neighbors });
+        this.cells[y][x] = { value, neighbors, x, y};
       }
     }
   }
@@ -44,11 +46,13 @@ export class GridHelper {
   public getGrid(): string {
     let grid = "";
     let lines = 0;
-    for (const cell of this.cells) {
-      grid += cell.value;
-      if (grid.length != 0 && (grid.length - lines) % this.width === 0) {
-        grid += "\n";
-        lines++;
+    for (const row of this.cells) {
+      for (const cell of row) {
+        grid += cell.value;
+        if (grid.length != 0 && (grid.length - lines) % this.width === 0) {
+          grid += "\n";
+          lines++;
+        }
       }
     }
     return grid;
@@ -56,9 +60,27 @@ export class GridHelper {
 
   public getCount(char: string): number {
     let count = 0;
-    for (const cell of this.cells) {
-      if (cell.value === char) count++;
+    for (const row of this.cells) {
+      for (const cell of row) {
+        if (cell.value === char) count++;
+      }
     }
     return count;
+  }
+
+  // returns all cells if no char value is provided
+  public getCells(char?: string): {value: string, neighbors: string[], x: number, y: number}[] {
+    if (!char) {
+      return this.cells.flat()
+    }
+    let matchingCells = []
+
+    for (const row of this.cells) {
+      for (const cell of row) {
+        if (cell.value === char) matchingCells.push(cell)
+      }
+    }
+
+    return matchingCells
   }
 }

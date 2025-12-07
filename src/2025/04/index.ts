@@ -4,7 +4,7 @@ import { GridHelper } from "src/utils/GridHelper";
 export function part1(input: string): unknown {
   let answer = 0;
   const grid = new GridHelper(input, 1);
-  for (const cell of grid.cells) {
+  for (const cell of grid.getCells()) {
     const rollsOfPaper = cell.neighbors.filter((value) => value == "@");
     if (cell.value == "@" && rollsOfPaper.length < 4) answer++;
   }
