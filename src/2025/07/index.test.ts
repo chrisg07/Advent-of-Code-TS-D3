@@ -26,11 +26,11 @@ describe('2025/07', () => {
 		expect(result).toBe(21);
 	});
 
-	// it('part1 should return a number', async () => {
-	// 	const input = await getInput(import.meta.url);
-	// 	const result = part1(input);
-	// 	expect(result).toBe(0);
-	// });
+	it('part1 should return a number', async () => {
+		const input = await getInput(import.meta.url);
+		const result = part1(input);
+		expect(result).toBe(1550);
+	});
 
 	// it('part2 should return expected value for example case', async () => {
 	// 	const result = part2(exampleInput);
