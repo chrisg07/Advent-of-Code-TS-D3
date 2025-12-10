@@ -1,3 +1,10 @@
+export type Cell = {
+  value: string;
+  neighbors: string[];
+  x: number;
+  y: number;
+};
+
 export class GridHelper {
   public cells: { value: string; neighbors: string[], x: number, y: number}[][] = [];
   private width;
@@ -69,7 +76,7 @@ export class GridHelper {
   }
 
   // returns all cells if no char value is provided
-  public getCells(char?: string): {value: string, neighbors: string[], x: number, y: number}[] {
+  public getCells(char?: string): Cell[] {
     if (!char) {
       return this.cells.flat()
     }
