@@ -48,14 +48,14 @@ describe.only('2025/10', () => {
 		expect(result).toBe(10);
 	});
 
-	// it('part2 should return expected value for example case', async () => {
-	// 	const result = part2(exampleInput);
-	// 	expect(result).toBe(33);
-	// });
+	it('part2 should return expected value for example case', async () => {
+		const result = part2(exampleInput);
+		expect(result).toBe(33);
+	});
 	
-	// it('part2 should return a number', async () => {
-	// 	const input = await getInput(import.meta.url);
-	// 	const result = part2(input);
-	// 	expect(result).toBe(0);
-	// });
+	it('part2 should return a number', async () => {
+		const input = await getInput(import.meta.url);
+		const result = part2(input);
+		expect(result).toBe(0);
+	});
 });

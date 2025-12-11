@@ -117,7 +117,7 @@ export function part2(input: string): unknown {
     let memo: { [key: string]: number[][] } = {};
 
     for (const schematic of wiringSchematics) {
-    let startingJoltages = joltages.map((_) => 0);
+      let startingJoltages = joltages.map((_) => 0);
       console.log("schematic: ", schematic, startingJoltages);
 
       let updatedJoltages2 = startingJoltages;
@@ -136,32 +136,28 @@ export function part2(input: string): unknown {
 
     console.log(memo);
 
-    let loopCount = 0;
     while (!Object.keys(memo).includes(finalJoltageKey)) {
-      if (loopCount > 5) break;
-      loopCount++;
       for (const [key, value] of Object.entries(memo)) {
         for (const schematic of wiringSchematics) {
-          console.log("Applying schematic to: ", schematic, key, value);
-          
-          const updatedJoltages = key
-            .split("-")
-            .map(Number)
-            .map((value, index) => {
-              if (schematic.includes(index)) {
-                return value++;
-              } else {
-                return value;
-              }
-            })
+          let startingJoltages = key.split("-").map(Number)
+          // console.log("schematic: ", schematic, startingJoltages);
+
+          let updatedJoltages2 = startingJoltages;
+          startingJoltages.forEach((value, index) => {
+            if (schematic.includes(index)) {
+              updatedJoltages2[index]++;
+            }
+          });
+          const updatedJoltages = updatedJoltages2
             .map((joltage) => joltage.toString())
             .join("-");
-          memo[updatedJoltages] = [...value, schematic];
+          // console.log(updatedJoltages);
 
+          memo[updatedJoltages] = [...value, schematic];
         }
       }
     }
-    console.log(memo);
+    // console.log(memo);
 
     answer += memo[finalJoltageKey].length;
   }
