@@ -95,6 +95,8 @@ export function part2(input: string): unknown {
   const lines = input.trim().split("\n");
 
   for (let i = 0; i < lines.length; i++) {
+    console.log("Solving line: ", i);
+
     const line = lines[i];
     const parts = line.split(" ");
     // const indicatorLightDiagram = parts[0].substring(1, line.indexOf("]"));
@@ -111,14 +113,14 @@ export function part2(input: string): unknown {
     const finalJoltageKey = joltages
       .map((joltage) => joltage.toString())
       .join("-");
+    const finalJoltageSum = joltages.reduce((acc, val) => acc + val);
+    // console.log("Looking for joltages: ", finalJoltageKey);
 
-    console.log("Looking for joltages: ", finalJoltageKey);
-
-    let memo: { [key: string]: number[][] } = {};
+    let memo: { [key: string]: number } = {};
 
     for (const schematic of wiringSchematics) {
       let startingJoltages = joltages.map((_) => 0);
-      console.log("schematic: ", schematic, startingJoltages);
+      // console.log("schematic: ", schematic, startingJoltages);
 
       let updatedJoltages2 = startingJoltages;
       startingJoltages.forEach((value, index) => {
@@ -129,39 +131,110 @@ export function part2(input: string): unknown {
       const updatedJoltages = updatedJoltages2
         .map((joltage) => joltage.toString())
         .join("-");
-      console.log(updatedJoltages);
+      // console.log(updatedJoltages);
 
-      memo[updatedJoltages] = [schematic];
+      memo[updatedJoltages] = 1;
     }
 
-    console.log(memo);
+    // console.log(memo);
 
     while (!Object.keys(memo).includes(finalJoltageKey)) {
-      for (const [key, value] of Object.entries(memo)) {
-        for (const schematic of wiringSchematics) {
-          let startingJoltages = key.split("-").map(Number)
+      applyJoltages: for (const [key, value] of Object.entries(memo)) {
+        const joltageSum = getJoltageSum(key)
+        if (joltageSum > finalJoltageSum) {
+          delete memo[key]
+          continue
+        }
+        console.log("applying joltages: ", key);
+        // console.time("ApplyVoltages")
+        
+        for (const [key2, value2] of Object.entries(memo)) {
+          if (value + value2 > finalJoltageSum) {
+            
+            continue
+          }
+          let startingJoltages = key.split("-").map(Number);
+          const startingJoltageSum = startingJoltages.reduce(
+            (acc, val) => acc + val
+          );
+          const joltagesToAdd = key2.split("-").map(Number);
+          const joltagesToAddSum = joltagesToAdd.reduce(
+            (acc, val) => acc + val
+          );
+
+          if (startingJoltageSum + joltagesToAddSum > finalJoltageSum) {
+              continue applyJoltages
+          }
+
+          for (let i = 0; i < startingJoltages.length; i++) {
+            const startingJoltage = startingJoltages[i];
+            const joltageToAdd = joltagesToAdd[i]
+            const finalJoltage = joltages[i];
+
+            if (startingJoltage > finalJoltage) {
+              delete memo[key];
+              continue
+            }
+
+            if (joltageToAdd > finalJoltage) {
+              delete memo[key2]
+              continue
+            }
+          }
           // console.log("schematic: ", schematic, startingJoltages);
 
           let updatedJoltages2 = startingJoltages;
           startingJoltages.forEach((value, index) => {
-            if (schematic.includes(index)) {
-              updatedJoltages2[index]++;
-            }
+            const joltageToAdd = joltagesToAdd[index]
+            updatedJoltages2[index] = value + joltageToAdd
           });
           const updatedJoltages = updatedJoltages2
             .map((joltage) => joltage.toString())
             .join("-");
           // console.log(updatedJoltages);
 
-          memo[updatedJoltages] = [...value, schematic];
+          if (!memo[updatedJoltages] && finalJoltageSum > value + value2) {
+            memo[updatedJoltages] = value + value2;
+            let scale = 2
+            let scaledJoltages = splitJoltages(updatedJoltages).map(joltage => joltage * scale)
+            let scaledJoltageKey = scaledJoltages.map(joltage => joltage.toString()).join("-")
+            while (!memo[scaledJoltageKey] && finalJoltageSum > value + (value2 * scale)) {
+              scaledJoltages = splitJoltages(updatedJoltages).map(joltage => joltage * scale)
+              scaledJoltageKey = scaledJoltages.map(joltage => joltage.toString()).join("-")
+              memo[scaledJoltageKey] = value + (value2 * scale)
+              scale++
+            }
+          } else if (memo[updatedJoltages] >= value + value2  && finalJoltageSum > value + value2) {
+            memo[updatedJoltages] = value + value2;
+            let scale = 2
+            let scaledJoltages = splitJoltages(updatedJoltages).map(joltage => joltage * scale)
+            let scaledJoltageKey = scaledJoltages.map(joltage => joltage.toString()).join("-")
+            while (!memo[scaledJoltageKey] && finalJoltageSum > value + (value2 * scale)) {
+              scaledJoltages = splitJoltages(updatedJoltages).map(joltage => joltage * scale)
+              scaledJoltageKey = scaledJoltages.map(joltage => joltage.toString()).join("-")
+              memo[scaledJoltageKey] = value + (value2 * scale)
+              scale++
+            }
+          }
+          // memo[updatedJoltages] = [...value, schematic];
         }
+        // console.log(memo);
+                // console.timeEnd("ApplyVoltages")
+
       }
     }
     // console.log(memo);
 
-    answer += memo[finalJoltageKey].length;
+    answer += memo[finalJoltageKey];
   }
   return answer;
+}
+
+function getJoltageSum(joltageKey: string): number {
+  return joltageKey.split("-").map(Number).reduce((acc, val) => acc + val)
+}
+function splitJoltages(joltageKey: string): number[] {
+  return joltageKey.split("-").map(Number)
 }
 
 // Only run this block in Node.js
