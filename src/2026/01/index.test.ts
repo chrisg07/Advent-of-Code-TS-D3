@@ -34,17 +34,17 @@ describe('2026/01', () => {
 	it('part1 should return a number', async () => {
 		const input = await getInput(import.meta.url);
 		const result = part1(input);
-		expect(result).toBe(0);
+		expect(result).toBe(26547168);
 	});
 
 	it('part2 should return expected value for example case', async () => {
 		const result = part2(exampleInput);
-		expect(result).toBe(0);
+		expect(result).toBe(193050);
 	});
 	
 	it('part2 should return a number', async () => {
 		const input = await getInput(import.meta.url);
 		const result = part2(input);
-		expect(result).toBe(0);
+		expect(result).toBe(44242704);
 	});
 });

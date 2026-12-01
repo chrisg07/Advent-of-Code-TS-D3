@@ -21,15 +21,22 @@ export function part1(input: string): unknown {
 }
 
 export function part2(input: string): unknown {
-	// TODO: Implement Part 2 solution
     let answer = 0
 	const lines = input.trim().split('\n')
-
+	let map: Record<string, number> = {};
 	for (let i = 0; i < lines.length; i++) {
 		const line = lines[i];
-		
+		if (map[line]) {
+			map[line]++
+		} else {
+			map[line] = 1
+		}
 	}
-	return answer;
+
+
+	let bottomThree = Object.entries(map).sort((a, b) => { return a[1] - b[1]})
+	answer = Number(bottomThree[0][0]) * Number(bottomThree[1][0]) * Number(bottomThree[2][0])
+	return answer
 }
 
 // Only run this block in Node.js
