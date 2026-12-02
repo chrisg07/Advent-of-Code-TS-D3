@@ -27,14 +27,14 @@ function getDistance(charA: string, charB: string): number {
 		let indexA = key.indexOf(charA)
 		let indexB = key.indexOf(charB)
 
-		console.log("caluclating: ", indexA, indexB);
+		// console.log("caluclating: ", indexA, indexB);
 		let distance = 0
 		if (indexA < indexB) {
 			distance = indexB - indexA;
 		} else {
 			distance = (6 - indexA) + indexB;
 		}
-		console.log("Traveled a distance of: ", distance, " from ", charA, charB);
+		// console.log("Traveled a distance of: ", distance, " from ", charA, charB);
 		
 		return distance
 	}
@@ -59,60 +59,41 @@ export function part2(input: string): unknown {
 
 	let lastCharSeen = "r"
 
-	while (map["r"] > 0) {
-		answer += 6
-		map["r"]--
-		lastCharSeen = "r"
-	}
+	answer += 6 * map["r"]
 
 	if (map["v"] > 0) {
 		answer += 5
 		map["v"]--
-		while (map["v"] > 0) {
-			answer += 6
-			map["v"]--
-			lastCharSeen = "v"
-		}
+		answer += 6 * map["v"]
+		lastCharSeen = "v"
 	}
 
 	if (map["b"] > 0) {
 		answer += getDistance(lastCharSeen, "b")
 		map["b"]--
-		while (map["b"] > 0) {
-			answer += 6
-			map["b"]--
-			lastCharSeen = "b"
-		}
+		answer += 6 * map["b"]
+		lastCharSeen = "b"
 	}
 
 	if (map["g"] > 0) {
 		answer += getDistance(lastCharSeen, "g")
 		map["g"]--
-		while (map["g"] > 0) {
-			answer += 6
-			map["g"]--
-			lastCharSeen = "g"
-		}
+		answer += 6 * map["g"]
+		lastCharSeen = "g"
 	}
 
 	if (map["y"] > 0) {
 		answer += getDistance(lastCharSeen, "y")
 		map["y"]--
-		while (map["y"] > 0) {
-			answer += 6
-			map["y"]--
-			lastCharSeen = "y"
-		}
+		answer += 6 * map["y"]
+		lastCharSeen = "y"
 	}
 
 	if (map["o"] > 0) {
 		answer += getDistance(lastCharSeen, "o")
 		map["o"]--
-		while (map["o"] > 0) {
-			answer += 6
-			map["o"]--
-			lastCharSeen = "o"
-		}
+		answer += 6 * map["o"]
+		lastCharSeen = "o"
 	}
 	return answer;
 }
