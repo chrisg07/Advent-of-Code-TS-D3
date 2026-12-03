@@ -5,6 +5,9 @@ import { getInput } from 'src/utils/utils';
 const exampleInput = `obbvb
 `;
 
+const ryansInput = `vbgyor
+`;
+
 const exampleInputPart2 = `rybryb
 `;
 
