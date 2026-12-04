@@ -103,39 +103,26 @@ export function part2(input: string): unknown {
 	const lines = input.trim().split('\n')
 	const trees = getTrees(lines);
 
-	for (const treeA of trees) {
-		for (const treeB of trees) {
+	for (let i = 0; i < trees.length - 1; i++) {
+		const treeA = trees[i]
+
+		for (let j = i + 1; j < trees.length; j++) {
+			const treeB = trees[j]
+
 			if (treeA.x <= treeB.x && treeA.y < treeB.y && !Object.is(treeA, treeB)) {
 				const vector = {deltaX: treeB.x - treeA.x, deltaY: treeB.y - treeA.y}
-				// console.log("Comparing trees with vector: ", vector);
 				
 				const rotated90Vector = {deltaX: vector.deltaY * -1, deltaY: vector.deltaX}
 				const treeC = {x: treeB.x + rotated90Vector.deltaX, y: treeB.y + rotated90Vector.deltaY}
-				// console.log("Looking for third tree at: ", treeC);
-				
+				const treeD = {x: treeA.x + rotated90Vector.deltaX, y: treeA.y + rotated90Vector.deltaY}
 
-				trees.forEach(tree => {
-					if (tree.x == treeC.x && tree.y == treeC.y) {
-						// console.log("Found matching third tree: ", treeC);
-						const rotated180Vector = {deltaX: rotated90Vector.deltaX * -1, deltaY: rotated90Vector.deltaY * -1}
-
-						const treeD = {x: treeA.x + rotated90Vector.deltaX, y: treeA.y + rotated90Vector.deltaY}
-						// console.log("Looking for fourth tree at: ", treeD);
-
-						trees.forEach(tree => {
-							if (tree.x == treeD.x && tree.y == treeD.y) {
-								// console.log("Found matching fourth tree");
-								// console.log("Path: ", treeA, treeB, treeC, treeD);
-								
-								answer++
-							}
-						});
-					}
-				});
-				
+				if (lines[treeC.y]?.charAt(treeC.x) == "#" && lines[treeD.y]?.charAt(treeD.x) == "#") {
+					answer++
+				}
 			}
 		}
 	}
+
 	return answer;
 }
 
