@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "new": "tsx scripts/new-day.ts",
-    "fetch": "tsx scripts/fetch-inputs.ts",
+    "fetch-inputs": "tsx scripts/fetch-inputs.ts",
+    "fetch-inputs:force": "tsx scripts/fetch-inputs.ts --force",
+    "clear-inputs": "tsx scripts/fetch-inputs.ts --clear",
     "test": "vitest"
   },
   "dependencies": {
