@@ -1,4 +1,3 @@
-import { resourceLimits } from 'node:worker_threads';
 import { getInput } from '../../utils/utils';
 
 export function part1(input: string): unknown {
@@ -88,8 +87,6 @@ export function calculatePresses(presses: string[]) {
 		}
 	}
 
-	console.log("Presses: ", presses, " resulting in: ", result);
-	
 	return result;
 }
 
@@ -98,14 +95,46 @@ function isBaseNumber(instruction: string): unknown {
 }
 
 export function part2(input: string): unknown {
-	// TODO: Implement Part 2 solution
     let answer = 0
 	const lines = input.trim().split('\n')
+	let map: Record<string, number> = {}
 
-	for (let i = 0; i < lines.length; i++) {
-		const line = lines[i];
+	for (const line of lines) {
+		const instructions = line.substring(1, line.length - 1).split("] [");
 		
+		for (const instruction of instructions) {
+			if (!(instruction == 'bksp' || instruction == 'oct' || instruction.includes("/") || instruction.includes("*"))) {
+				const result = calculatePresses([instruction]);
+				map[instruction] = result
+			}
+		}
+
+		for (let i = 0; i < 10; i++) {
+				Object.entries(map).forEach((entry) => {
+					for (const instruction of instructions) {
+						const key = entry[0];
+						const value = entry[1];
+
+						// if value is already 0 we don't need to add backspace or octet instructions or division
+						if (value == 0 && (instruction == 'bksp' || instruction == 'oct' || instruction.includes("/") || instruction.includes("*"))) {
+
+						} else if (instruction.includes('->') && !(value + "").includes(instruction.charAt(0))) {
+
+						} else if (value <= 9999) {
+							map[key + "|" + instruction] = calculatePresses([entry[1] + "", instruction])
+						}
+					}
+				})
+		}
+		
+		// console.table(map);
 	}
+
+	const values = Object.values(map)
+	const distinctValues = new Set(values)
+	distinctValues.forEach(value => {
+		if (value <= 9999) answer += value
+	})
 	return answer;
 }
 
