@@ -97,7 +97,7 @@ function isBaseNumber(instruction: string): unknown {
 export function part2(input: string): unknown {
     let answer = 0
 	const lines = input.trim().split('\n')
-	let map: Record<string, number> = {}
+	let map: Record<number, string> = {}
 
 	for (const line of lines) {
 		const instructions = line.substring(1, line.length - 1).split("] [");
@@ -105,35 +105,34 @@ export function part2(input: string): unknown {
 		for (const instruction of instructions) {
 			if (!(instruction == 'bksp' || instruction == 'oct' || instruction.includes("/") || instruction.includes("*"))) {
 				const result = calculatePresses([instruction]);
-				map[instruction] = result
+				map[result] = instruction
 			}
 		}
 
-		for (let i = 0; i < 10; i++) {
-				Object.entries(map).forEach((entry) => {
-					for (const instruction of instructions) {
-						const key = entry[0];
-						const value = entry[1];
+		for (let i = 0; i < 100; i++) {
+			Object.entries(map).forEach((entry) => {
+				for (const instruction of instructions) {
+					const key = entry[1];
+					const value = Number(entry[0]);
 
-						// if value is already 0 we don't need to add backspace or octet instructions or division
-						if (value == 0 && (instruction == 'bksp' || instruction == 'oct' || instruction.includes("/") || instruction.includes("*"))) {
+					if (value == 0 && (instruction == 'bksp' || instruction == 'oct' || instruction.includes("/") || instruction.includes("*"))) {
 
-						} else if (instruction.includes('->') && !(value + "").includes(instruction.charAt(0))) {
+					} else if (instruction.includes('->') && !(value + "").includes(instruction.charAt(0))) {
 
-						} else if (value <= 9999) {
-							map[key + "|" + instruction] = calculatePresses([entry[1] + "", instruction])
-						}
+					} else if (value <= 9999) {
+						const updatedInstruction = key + "|" + instruction;
+						const newResult = calculatePresses([value + "", instruction]);
+						map[newResult] = updatedInstruction
 					}
-				})
+				}
+			})
 		}
-		
-		// console.table(map);
 	}
 
-	const values = Object.values(map)
+	const values = Object.keys(map)
 	const distinctValues = new Set(values)
 	distinctValues.forEach(value => {
-		if (value <= 9999) answer += value
+		if (Number(value) <= 9999) answer += Number(value)
 	})
 	return answer;
 }
